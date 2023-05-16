@@ -16,13 +16,18 @@
 Summary: Apache Portable Runtime Utility library
 Name: apr-util
 Version: 1.6.1
-Release: 20%{?dist}
+Release: 20%{?dist}.1
 License: ASL 2.0
 URL: https://apr.apache.org/
 Source0: https://www.apache.org/dist/apr/%{name}-%{version}.tar.bz2
 Patch1: apr-util-1.2.7-pkgconf.patch
 Patch4: apr-util-1.4.1-private.patch
 Patch5: apr-util-mariadb-upstream.patch
+
+# Security patches:
+# https://bugzilla.redhat.com/show_bug.cgi?id=2169652
+Patch100: apr-util-1.6.1-CVE-2022-25147.patch
+
 BuildRequires: gcc
 BuildRequires: autoconf, apr-devel >= 1.3.0
 BuildRequires: %{dbdep}, expat-devel, libuuid-devel
@@ -127,6 +132,8 @@ This package provides the NSS crypto support for the apr-util.
 %patch4 -p1 -b .private
 %patch5 -p1 -b .maria
 
+%patch100 -p1 -b .CVE-2022-25147
+
 %build
 autoheader && autoconf
 # A fragile autoconf test which fails if the code trips
@@ -220,6 +227,10 @@ export LD_LIBRARY_PATH=%{buildroot}/%{_libdir}/apr-util-%{apuver}
 %{_datadir}/aclocal/*.m4
 
 %changelog
+* Tue May 09 2023 Luboš Uhliarik <luhliari@redhat.com> - 1.6.1-20.1
+- Resolves: #2196575 - CVE-2022-25147 apr-util: out-of-bounds writes
+  in the apr_base64
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.6.1-20
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
