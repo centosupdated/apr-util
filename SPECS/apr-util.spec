@@ -16,7 +16,7 @@
 Summary: Apache Portable Runtime Utility library
 Name: apr-util
 Version: 1.5.2
-Release: 6%{?dist}
+Release: 6%{?dist}.1
 License: ASL 2.0
 Group: System Environment/Libraries
 URL: http://apr.apache.org/
@@ -25,6 +25,11 @@ Patch1: apr-util-1.2.7-pkgconf.patch
 Patch2: apr-util-1.3.7-nodbmdso.patch
 Patch3: apr-util-1.5.2-aarch64.patch
 Patch4: apr-util-1.4.1-private.patch
+
+# Security patches:
+# https://bugzilla.redhat.com/show_bug.cgi?id=2169652
+Patch100: apr-util-1.5.2-CVE-2022-25147.patch
+
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 BuildRequires: autoconf, apr-devel >= 1.3.0
 BuildRequires: %{dbdep}, expat-devel, libuuid-devel
@@ -134,6 +139,8 @@ This package provides the NSS crypto support for the apr-util.
 %patch2 -p1 -b .nodbmdso
 %patch3 -p1 -b .aarch64
 %patch4 -p1 -b .private
+
+%patch100 -p1 -b .CVE-2022-25147
 
 %build
 autoheader && autoconf
@@ -247,6 +254,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/aclocal/*.m4
 
 %changelog
+* Tue May 09 2023 Luboš Uhliarik <luhliari@redhat.com> - 1.5.2-6.1
+- Resolves: #2196120 - CVE-2022-25147 apr-util: out-of-bounds writes
+  in the apr_base64
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.5.2-6
 - Mass rebuild 2014-01-24
 
